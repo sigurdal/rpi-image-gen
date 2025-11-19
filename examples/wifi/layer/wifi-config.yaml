@@ -1,0 +1,70 @@
+# METABEGIN
+# X-Env-Layer-Name: wifi-config
+# X-Env-Layer-Desc: Layer to set up wifi configuration for Raspberry Pi
+# X-Env-Layer-Version: 1.0.0
+#
+# X-Env-VarPrefix: wifi_config
+#
+# X-Env-Var-ssid:
+# X-Env-Var-ssid-Desc: WiFi SSID
+# X-Env-Var-ssid-Required: y
+# X-Env-Var-ssid-Valid: string
+# X-Env-Var-ssid-Set: n
+#
+# X-Env-Var-psk:
+# X-Env-Var-psk-Desc: WiFi Pre-shared key. Use the wpa_passphrase in the wpasupplicant package to generate a hashed key for this.
+# X-Env-Var-psk-Required: y
+# X-Env-Var-psk-Valid: string
+# X-Env-Var-psk-Set: n
+#
+# X-Env-Var-country:
+# X-Env-Var-country-Desc: WiFi Country Code (ISO 3166-1 alpha-2)
+# X-Env-Var-country-Required: n
+# X-Env-Var-country-Valid: string
+# X-Env-Var-country-Set: n
+#
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - firmware-atheros
+    - firmware-brcm80211
+    - firmware-libertas
+    - firmware-marvell-prestera
+    - firmware-mediatek
+    - firmware-realtek
+    - net-tools
+    - netbase
+    - network-manager
+    - raspberrypi-net-mods
+    - raspberrypi-sys-mods
+    - raspi-config
+    - raspi-firmware
+    - raspi-utils
+    - rpi-eeprom
+    - rpi-update
+    - wireless-tools
+    - wpasupplicant
+
+  customize-hooks:
+    - |-
+      chroot $1 raspi-config nonint do_net_names 1
+      COUNTRY_CODE="${IGconf_wifi_config_country}"
+      echo Setting WLAN "${IGconf_wifi_config_ssid}" country code "${COUNTRY_CODE}"
+
+      # The country code for Norway (NO) is translated to "False"
+      if [ ${#COUNTRY_CODE} == "False" ] ; then
+        COUNTRY_CODE="NO"
+      fi
+
+      # Check if COUNTRY_CODE is two characters long
+      if [ ${#COUNTRY_CODE} -ne 2 ] ; then
+        echo "Invalid country code length (${#COUNTRY_CODE}), ignoring"
+        COUNTRY_CODE=""
+      fi
+
+      if [ ! -z "${COUNTRY_CODE}" ] ; then
+        chroot $1 /usr/lib/raspberrypi-sys-mods/imager_custom set_wlan "${IGconf_wifi_config_ssid}" "${IGconf_wifi_config_psk}" "${COUNTRY_CODE}"
+      else
+        chroot $1 /usr/lib/raspberrypi-sys-mods/imager_custom set_wlan "${IGconf_wifi_config_ssid}" "${IGconf_wifi_config_psk}"
+      fi

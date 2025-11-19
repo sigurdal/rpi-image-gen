@@ -1,0 +1,20 @@
+include:
+  file: trixie-minbase.yaml
+
+image:
+  name: deb13-arm64-wifi
+
+device:
+  hostname: debian-wifi
+
+layer:
+  base: trixie-minbase
+  wifi_config: wifi-config
+
+wifi_config:
+  ssid: MyWiFi
+  psk: 6352edd0cfd111cd74315a6d144c2b52caace34f2982b4dd457c9f526169961a
+  country: GB
+
+ssh:
+  pubkey_only: y
